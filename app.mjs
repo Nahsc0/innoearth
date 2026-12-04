@@ -1,12 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const reportSource = 'https://unosat.org/static/unosat_filesystem/3427/UNOSAT_Population_Exposure_FL20221019NGA_1Oct_25Oct2022_Nigeria.pdf';
-const languages = {
-  en: 'English', ha: 'Hausa', yo: 'Yorùbá', ig: 'Igbo', sw: 'Kiswahili',
-  am: 'አማርኛ', om: 'Afaan Oromoo', so: 'Soomaali', ff: 'Fulfulde',
-  kr: 'Kanuri', wo: 'Wolof', bm: 'Bamanankan', tw: 'Twi', zu: 'isiZulu',
-  xh: 'isiXhosa', sn: 'ChiShona', rw: 'Ikinyarwanda', ln: 'Lingála',
-  lg: 'Luganda', ti: 'ትግርኛ', ny: 'Chichewa'
-};
+import {connectLanguagePicker, languages} from './language.mjs';
 const english = {
   'nav-explore': 'Explorer', 'nav-data': 'Data sources', 'nav-guide': 'Methodology',
   title: 'Kaduna flood explorer',
@@ -59,8 +53,10 @@ const water = L.geoJSON(null, {
 
 let registry;
 const floodLayers = {};
-let language = localStorage.getItem('innoearth-language') || 'en';
-if (!Object.hasOwn(languages, language)) language = 'en';
+let language = connectLanguagePicker($('language'), (selected) => {
+  language = selected;
+  applyLanguage();
+});
 let asked = false;
 const areaName = () => $('area').value || 'Kaduna State';
 const selectedPeriod = () => registry?.flood.periods[$('period').value];
@@ -169,13 +165,6 @@ async function read(path) {
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }
-for (const [code, label] of Object.entries(languages)) $('language').add(new Option(label, code));
-$('language').value = language;
-$('language').onchange = () => {
-  language = $('language').value;
-  localStorage.setItem('innoearth-language', language);
-  applyLanguage();
-};
 $('tiles').onchange = (e) => e.target.checked ? tiles.addTo(map) : tiles.remove();
 $('bounds').onchange = (e) => e.target.checked ? areas.addTo(map) : areas.remove();
 $('water').onchange = (e) => e.target.checked ? water.addTo(map) : water.remove();

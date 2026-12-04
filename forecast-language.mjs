@@ -1,0 +1,68 @@
+const hausa = {
+  'Language':'Harshe',
+  'Forecast Lab':'Hasashen yanayi',
+  'Flood archive':'Tarihin ambaliya',
+  'Methods':'Hanyoyin bincike',
+  'KADUNA STATE · NIGERIA':'JIHAR KADUNA · NAJERIYA',
+  'Climate Forecast Lab':'Dandalin hasashen yanayi',
+  'Compare rainfall, dry conditions, heat and river discharge for eight locations across Kaduna.':'Kwatanta hasashen ruwan sama, bushewar yanayi, zafi da kwararar ruwa a wurare takwas a jihar Kaduna.',
+  'FORECAST MODELS':'TSARUKAN HASASHEN YANAYI',
+  'RIVER DISCHARGE':'KWARARAR RUWAN KOGI',
+  'Forecast overview':'Taƙaitaccen hasashe',
+  'Place':'Wuri',
+  'Horizon':'Lokacin hasashe',
+  '7 days':'Kwana 7',
+  '3 days':'Kwana 3',
+  'Refresh data':'Sabunta bayanai',
+  'Forecast map':'Taswirar hasashe',
+  'Select a town to inspect its forecast.':'Zaɓi gari don duba hasashensa.',
+  'Map signal':'Alamar taswira',
+  'Heavy rain':'Ruwan sama mai ƙarfi',
+  'Water deficit':'Gibin ruwa',
+  'Heat':'Zafi',
+  'Both models reach trigger':'Tsaruka biyu sun kai ƙofa',
+  'One reaches trigger':'Tsari ɗaya ya kai ƙofa',
+  'Below trigger':'Ƙasa da ƙofar da aka sa',
+  'Incomplete inputs':'Bayanai ba su cika ba',
+  'Daily rainfall':'Ruwan sama na kowace rana',
+  'Select a forecast location':'Zaɓi wurin hasashe',
+  'Export forecast JSON':'Sauke hasashe (JSON)',
+  'Seasonal rainfall comparison':'Kwatanta ruwan sama na kaka',
+  'Compare recent and forecast rainfall with the same seasonal window in ERA5, 1991–2020.':'Kwatanta ruwan saman kwanakin baya da hasashe da makamancin lokacinsu a bayanan ERA5 na 1991–2020.',
+  'Compare with climatology':'Kwatanta da bayanan yanayi na dogon lokaci',
+  'How to read the forecasts':'Yadda ake karanta hasashe',
+  'Heavy rain and rivers':'Ruwan sama mai ƙarfi da koguna',
+  'Dry conditions and heat':'Bushewar yanayi da zafi',
+  'Data and intended use':'Bayanai da amfaninsu',
+  'Email':'Imel',
+  'Peak daily rain':'Mafi yawan ruwan sama a rana',
+  'Water balance':'Ma’aunin ruwan sama da ƙaurar ruwa',
+  'Peak daily heat':'Mafi girman zafin rana',
+  'Peak river discharge':'Mafi girman kwararar ruwan kogi',
+  'Middle 50%':'Kashi 50 cikin 100 na tsakiya',
+  'Unavailable':'Babu bayani',
+  'Weather models unavailable':'Babu bayanan hasashen yanayi',
+  'GloFAS data unavailable for the queried reach':'Babu bayanan GloFAS na wannan sashe na kogin',
+  'Below rainfall trigger':'Ruwan sama bai kai ƙofar da aka sa ba',
+  'Above deficit trigger':'Ma’aunin ruwa yana sama da ƙofar gibin ruwa',
+  'Below heat trigger':'Zafi bai kai ƙofar da aka sa ba',
+  'Only one model available':'Bayanai sun fito daga tsari ɗaya kawai',
+  'Awaiting forecast':'Ana jiran hasashe',
+  'Loading weather data…':'Ana loda bayanan yanayi…',
+  'No complete forecast window for this location.':'Bayanan hasashen wannan wuri ba su cika ba.',
+  'Fetching ERA5 climatology…':'Ana ɗauko bayanan yanayi na ERA5…',
+  'ERA5 data unavailable. Try the comparison again.':'Ba a samu bayanan ERA5 ba. A sake gwada kwatantawa.',
+  'Insufficient reference data for this window.':'Bayanan kwatantawa na wannan lokaci ba su isa ba.',
+  'Fetching weather and river models…':'Ana ɗauko bayanan hasashen yanayi da koguna…',
+  'Weather data unavailable or incomplete. Try refreshing in a moment.':'Babu cikakkun bayanan yanayi. A sake gwada sabuntawa an jima.',
+  'River feed unavailable':'Babu bayanan koguna'
+};
+
+export function forecastText(language, text) {
+  if (language !== 'ha') return text;
+  if (Object.hasOwn(hausa, text)) return hausa[text];
+  if (text.startsWith('Both models ')) return text.replace('Both models ', 'Tsaruka biyu ');
+  if (text.startsWith('One model ')) return text.replace('One model ', 'Tsari ɗaya ');
+  return text;
+}
+

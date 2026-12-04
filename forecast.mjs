@@ -1,5 +1,32 @@
 import {analyze, climatologyURL, PLACES, requestURLs, seasonalRainfall} from './forecast-model.mjs';
+import {forecastText} from './forecast-language.mjs';
+import {connectLanguagePicker, languages} from './language.mjs';
 const $ = id => document.getElementById(id);
+const translatableNodes = [...document.querySelectorAll(
+  'header nav a, label[for=language], .hero h1, .eyebrow, .lede, .hero-meta span, h2, h3, ' +
+  '.card-head p, .filters label, .mapcard label, #horizon option, #hazard option, ' +
+  '.legend > span, main button, #seasonal-heading + p, footer a[href^="mailto:"]'
+)].map(element => {
+  const node = [...element.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+  return [node, node?.textContent.trim()];
+}).filter(([node]) => node);
+let language = connectLanguagePicker($('language'), selected => {
+  language = selected;
+  applyLanguage();
+  render();
+});
+const t = (text) => forecastText(language, text);
+const locale = () => language === 'ha' ? 'ha-NG' : 'en-NG';
+function applyLanguage(){
+  document.documentElement.lang = language === 'ha' ? 'ha' : 'en';
+  for(const [node,english] of translatableNodes) node.textContent=t(english);
+  for(const p of document.querySelectorAll('#method article p')) p.lang='en';
+  const notice=$('locale-status');
+  notice.hidden=language==='en';
+  notice.textContent=language==='ha'
+    ? 'Hausa na gwaji. Wasu bayanai suna Turanci.'
+    : language==='en' ? '' : languages[language]+' · English fallback; translation pending';
+}
 const map = L.map('forecast-map',{scrollWheelZoom:false});
 map.attributionControl.setPrefix(false);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -16,11 +43,11 @@ let live, loading=false, lastAttempt=0;
 const climatology=new Map();
 const fetchingClimatology=new Set();
 const climatologyErrors=new Set();
-const fmt = new Intl.NumberFormat('en-NG',{maximumFractionDigits:1});
-const unit=(v,u)=>fmt.format(v)+' '+u;
+const format = (value) => new Intl.NumberFormat(locale(),{maximumFractionDigits:1}).format(value);
+const unit=(v,u)=>format(v)+' '+u;
 function span(range,u){
-  if(!range)return 'Unavailable';
-  const [lo,hi]=range.map(x=>fmt.format(x));
+  if(!range)return t('Unavailable');
+  const [lo,hi]=range.map(format);
   return (lo===hi?lo:lo+' to '+hi)+' '+u;
 }
 function item(tag,text,cls){
@@ -43,7 +70,7 @@ function renderMap(){
     const level=(!signal||signal.startsWith('Only'))?'missing':signal.startsWith('Both')?'both':signal.startsWith('One')?'one':'below';
     const className='forecast-pin '+level+(index===Number($('place').value)?' selected':'');
     const marker=L.marker([p.lat,p.lon],{icon:L.divIcon({className,iconSize:[27,27],html:String(index+1)}),title:p.name})
-      .bindTooltip(p.name+' · '+(signal??'Awaiting forecast')).addTo(pins);
+      .bindTooltip(p.name+' · '+t(signal??'Awaiting forecast')).addTo(pins);
     marker.on('click',()=>{ $('place').value=index; render(); });
   }
 }
@@ -55,12 +82,12 @@ function render(){
     ['Peak daily rain',span(result?.rain,'mm'),result?.rainSignal??'Weather models unavailable'],
     ['Water balance',span(result?.balance,'mm'),result?.drySignal??'Weather models unavailable'],
     ['Peak daily heat',span(result?.heat,'°C'),result?.heatSignal??'Weather models unavailable'],
-    ['Peak river discharge',river?unit(river.median,'m³/s'):'Unavailable',
-      river?river.day+' · Middle 50%: '+span([river.low,river.high],'m³/s'):'GloFAS data unavailable for the queried reach']
+    ['Peak river discharge',river?unit(river.median,'m³/s'):t('Unavailable'),
+      river?river.day+' · '+t('Middle 50%')+': '+span([river.low,river.high],'m³/s'):'GloFAS data unavailable for the queried reach']
   ];
   $('metrics').replaceChildren(...metrics.map(([label,value,note])=>{
     const card=item('article','','metric');
-    card.append(item('h3',label),item('strong',value),item('small',note));
+    card.append(item('h3',t(label)),item('strong',value),item('small',t(note)));
     return card;
   }));
   $('daily-title').textContent=PLACES[index].name+(result?' · '+result.days[0]+' to '+result.days.at(-1):'');
@@ -70,7 +97,7 @@ function render(){
     for(const [i,day] of result.days.entries()){
       const row=item('div','','chart-row');
       const values=item('div','','bars');
-      row.append(item('span',new Intl.DateTimeFormat('en-NG',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'))),values);
+      row.append(item('span',new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'))),values);
       for(const model of result.windows){
         const line=item('div','','bar-row');
         const track=item('span','','track');
@@ -83,18 +110,35 @@ function render(){
       }
       $('chart').append(row);
     }
-  }else $('chart').append(item('p',loading?'Loading weather data…':'No complete forecast window for this location.'));
+  }else $('chart').append(item('p',t(loading?'Loading weather data…':'No complete forecast window for this location.')));
   $('download').disabled=!result;
   const seasonal=seasonalRainfall(result,climatology.get(index));
   $('seasonal-button').disabled=!result||fetchingClimatology.has(index);
   $('seasonal-result').textContent=seasonal
     ? PLACES[index].name+' · '+seasonal.models.map(m=>(m.model==='gfs_global'?'NOAA GFS':'ECMWF IFS')+
-      ': '+unit(m.amount,'mm')+' · percentile '+m.percentile).join(' | ')+
-      ' · '+seasonal.years+' reference years'
-    : fetchingClimatology.has(index)?'Fetching ERA5 climatology…'
-    : climatologyErrors.has(index)?'ERA5 data unavailable. Try the comparison again.'
-    : climatology.has(index)?'Insufficient reference data for this window.':'';
+      ': '+unit(m.amount,'mm')+' · '+(language==='ha'?'matsayin kashi ':'percentile ')+format(m.percentile)).join(' | ')+
+      ' · '+(language==='ha'?'shekarun kwatantawa '+format(seasonal.years):format(seasonal.years)+' reference years')
+    : fetchingClimatology.has(index)?t('Fetching ERA5 climatology…')
+    : climatologyErrors.has(index)?t('ERA5 data unavailable. Try the comparison again.')
+    : climatology.has(index)?t('Insufficient reference data for this window.'):'';
+  renderStatus();
   renderMap();
+}
+function renderStatus(){
+  if(loading){
+    $('status').textContent=t('Fetching weather and river models…');
+    return;
+  }
+  const count=PLACES.filter((_,i)=>indicators(i)).length;
+  if(!count){
+    $('status').textContent=t('Weather data unavailable or incomplete. Try refreshing in a moment.');
+    return;
+  }
+  const received=new Date(live.retrievedAt).toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Lagos'});
+  const text=language==='ha'
+    ? 'Wurare '+format(count)+' cikin '+format(PLACES.length)+' · An ɗauko bayanai da '+received+' WAT, '+live.day
+    : count+' of '+PLACES.length+' locations · Retrieved '+received+' WAT on '+live.day;
+  $('status').textContent=text+(live.river?'':' · '+t('River feed unavailable'));
 }
 async function loadClimatology(){
   const index=Number($('place').value);
@@ -127,17 +171,11 @@ async function refresh(){
   loading=true;
   lastAttempt=Date.now();
   $('refresh').disabled=true;
-  $('status').textContent='Fetching weather and river models…';
   render();
   const urls=requestURLs(PLACES);
   const day=currentDay();
   const [weather,river]=await Promise.allSettled([retrieve(urls.weather),retrieve(urls.river)]);
   live={weather:weather.value,river:river.value,day,retrievedAt:new Date().toISOString()};
-  const count=PLACES.filter((_,i)=>indicators(i)).length;
-  const received=new Date(live.retrievedAt).toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Lagos'});
-  $('status').textContent=count
-    ? count+' of '+PLACES.length+' locations · Retrieved '+received+' WAT on '+day+(river.status==='rejected'?' · River feed unavailable':'')
-    : 'Weather data unavailable or incomplete. Try refreshing in a moment.';
   loading=false;
   render();
   setTimeout(()=>{$('refresh').disabled=false;},Math.max(0,10000-(Date.now()-lastAttempt)));
@@ -162,5 +200,6 @@ $('download').onclick=()=>{
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+applyLanguage();
 refresh();
 
