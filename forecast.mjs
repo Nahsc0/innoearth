@@ -1,4 +1,4 @@
-import {analyze, PLACES, requestURLs} from './forecast-model.mjs';
+import {analyze, climatologyURL, PLACES, requestURLs, seasonalRainfall} from './forecast-model.mjs';
 const $ = id => document.getElementById(id);
 const map = L.map('forecast-map',{scrollWheelZoom:false});
 map.attributionControl.setPrefix(false);
@@ -13,6 +13,9 @@ fetch('data/kaduna.geojson').then(r=>r.ok?r.json():null).then(data=>{
 const pins=L.layerGroup().addTo(map);
 for (const [i,p] of PLACES.entries()) $('place').add(new Option(p.name,i));
 let live, loading=false, lastAttempt=0;
+const climatology=new Map();
+const fetchingClimatology=new Set();
+const climatologyErrors=new Set();
 const fmt = new Intl.NumberFormat('en-NG',{maximumFractionDigits:1});
 const unit=(v,u)=>fmt.format(v)+' '+u;
 function span(range,u){
@@ -82,7 +85,35 @@ function render(){
     }
   }else $('chart').append(item('p',loading?'Loading weather data…':'No complete forecast window for this location.'));
   $('download').disabled=!result;
+  const seasonal=seasonalRainfall(result,climatology.get(index));
+  $('seasonal-button').disabled=!result||fetchingClimatology.has(index);
+  $('seasonal-result').textContent=seasonal
+    ? PLACES[index].name+' · '+seasonal.models.map(m=>(m.model==='gfs_global'?'NOAA GFS':'ECMWF IFS')+
+      ': '+unit(m.amount,'mm')+' · percentile '+m.percentile).join(' | ')+
+      ' · '+seasonal.years+' reference years'
+    : fetchingClimatology.has(index)?'Fetching ERA5 climatology…'
+    : climatologyErrors.has(index)?'ERA5 data unavailable. Try the comparison again.'
+    : climatology.has(index)?'Insufficient reference data for this window.':'';
   renderMap();
+}
+async function loadClimatology(){
+  const index=Number($('place').value);
+  if(climatology.has(index)||fetchingClimatology.has(index))return;
+  fetchingClimatology.add(index);
+  climatologyErrors.delete(index);
+  render();
+  try{
+    const response=await fetch(climatologyURL(PLACES[index]),{signal:AbortSignal.timeout(18000)});
+    if(!response.ok) throw new Error('ERA5 returned HTTP '+response.status);
+    const data=await response.json();
+    if(!data.daily?.time || !data.daily?.precipitation_sum) throw new Error('Missing ERA5 values');
+    climatology.set(index,data);
+  }catch{
+    climatologyErrors.add(index);
+  }finally{
+    fetchingClimatology.delete(index);
+    render();
+  }
 }
 async function retrieve(url){
   const response=await fetch(url,{signal:AbortSignal.timeout(18000)});
@@ -115,11 +146,14 @@ $('place').onchange=render;
 $('horizon').onchange=render;
 $('hazard').onchange=renderMap;
 $('refresh').onclick=refresh;
+$('seasonal-button').onclick=loadClimatology;
 $('download').onclick=()=>{
   const index=Number($('place').value), place=PLACES[index], forecast=indicators(index);
   if(!forecast)return;
   const urls=requestURLs([place]);
-  const data={place,retrievedAt:live.retrievedAt,forecast,sources:urls,methodVersion:'screening-v1',
+  const seasonal=seasonalRainfall(forecast,climatology.get(index));
+  const data={place,retrievedAt:live.retrievedAt,forecast,seasonal,
+    sources:{...urls,climatology:seasonal?climatologyURL(place):null},methodVersion:'screening-v1',
     purpose:'Unvalidated research screening, limited to point-scale forecast signals'};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   const link=item('a','');

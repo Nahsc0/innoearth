@@ -22,6 +22,37 @@ export function requestURLs(places) {
   };
 }
 
+export function climatologyURL(place) {
+  return 'https://archive-api.open-meteo.com/v1/archive?'+new URLSearchParams({
+    latitude:place.lat,longitude:place.lon,start_date:'1990-12-01',end_date:'2021-01-10',
+    daily:'precipitation_sum',models:'era5',timezone:'Africa/Lagos'
+  });
+}
+
+export function seasonalRainfall(result, archive) {
+  if(!result || !archive?.daily?.time || !archive.daily.precipitation_sum) return null;
+  const data=new Map(archive.daily.time.map((d,i)=>[d,archive.daily.precipitation_sum[i]]));
+  const [,month,day]=result.days[0].split('-').map(Number);
+  const totals=[];
+  for(let year=1991;year<=2020;year++){
+    const date=new Date(Date.UTC(year,month-1,day-14));
+    const values=Array.from({length:14+result.days.length},()=>{
+      const value=data.get(date.toISOString().slice(0,10));
+      date.setUTCDate(date.getUTCDate()+1);
+      return value;
+    });
+    if(values.every(finite)) totals.push(sum(values));
+  }
+  if(totals.length<25) return null;
+  return {years:totals.length,reference:'ERA5 1991–2020',
+    models:result.windows.map(w=>{
+      const amount=w.pastRain+w.totalRain;
+      const below=totals.filter(v=>v<amount-1e-6).length;
+      const tied=totals.filter(v=>Math.abs(v-amount)<=1e-6).length;
+      return {model:w.model,amount,percentile:Math.round(100*(below+tied/2)/totals.length)};
+    })};
+}
+
 export function analyze(weather, river, today, horizon) {
   const daily = weather?.daily;
   if (!['3','7'].includes(String(horizon)) || !daily?.time) return null;
