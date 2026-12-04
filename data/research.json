@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "electricity": {
+    "indicator": "EG.ELC.ACCS.RU.ZS",
+    "source": "https://api.worldbank.org/v2/country/NGA;GHA;KEN;SEN;ZAF;ETH/indicator/EG.ELC.ACCS.RU.ZS?date=2015:2025&format=json&per_page=200",
+    "license": "World Bank Open Data terms (CC BY 4.0 unless indicated otherwise)",
+    "sha256": "8d3256fa4dcfbd4e5bc3085232169412766266a9d1f0b327f073eb7747c39a47",
+    "countries": [
+      {
+        "country": "Nigeria",
+        "code": "NGA",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 25.9
+          },
+          {
+            "year": 2016,
+            "accessPct": 34.0
+          },
+          {
+            "year": 2017,
+            "accessPct": 22.6
+          },
+          {
+            "year": 2018,
+            "accessPct": 31.0
+          },
+          {
+            "year": 2019,
+            "accessPct": 25.5
+          },
+          {
+            "year": 2020,
+            "accessPct": 24.6
+          },
+          {
+            "year": 2021,
+            "accessPct": 26.3
+          },
+          {
+            "year": 2022,
+            "accessPct": 27.0
+          },
+          {
+            "year": 2023,
+            "accessPct": 32.9
+          },
+          {
+            "year": 2024,
+            "accessPct": 23.5
+          }
+        ]
+      },
+      {
+        "country": "Ghana",
+        "code": "GHA",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 57.0
+          },
+          {
+            "year": 2016,
+            "accessPct": 66.6
+          },
+          {
+            "year": 2017,
+            "accessPct": 65.3
+          },
+          {
+            "year": 2018,
+            "accessPct": 68.3
+          },
+          {
+            "year": 2019,
+            "accessPct": 70.0
+          },
+          {
+            "year": 2020,
+            "accessPct": 73.1
+          },
+          {
+            "year": 2021,
+            "accessPct": 74.0
+          },
+          {
+            "year": 2022,
+            "accessPct": 71.6
+          },
+          {
+            "year": 2023,
+            "accessPct": 77.8
+          },
+          {
+            "year": 2024,
+            "accessPct": 82.6
+          }
+        ]
+      },
+      {
+        "country": "Kenya",
+        "code": "KEN",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 29.0
+          },
+          {
+            "year": 2016,
+            "accessPct": 42.1
+          },
+          {
+            "year": 2017,
+            "accessPct": 45.8
+          },
+          {
+            "year": 2018,
+            "accessPct": 51.6
+          },
+          {
+            "year": 2019,
+            "accessPct": 61.7
+          },
+          {
+            "year": 2020,
+            "accessPct": 62.7
+          },
+          {
+            "year": 2021,
+            "accessPct": 68.2
+          },
+          {
+            "year": 2022,
+            "accessPct": 68.4
+          },
+          {
+            "year": 2023,
+            "accessPct": 67.9
+          },
+          {
+            "year": 2024,
+            "accessPct": 67.1
+          }
+        ]
+      },
+      {
+        "country": "Senegal",
+        "code": "SEN",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 38.1
+          },
+          {
+            "year": 2016,
+            "accessPct": 44.5
+          },
+          {
+            "year": 2017,
+            "accessPct": 35.4
+          },
+          {
+            "year": 2018,
+            "accessPct": 41.4
+          },
+          {
+            "year": 2019,
+            "accessPct": 47.8
+          },
+          {
+            "year": 2020,
+            "accessPct": 38.6
+          },
+          {
+            "year": 2021,
+            "accessPct": 43.4
+          },
+          {
+            "year": 2022,
+            "accessPct": 43.5
+          },
+          {
+            "year": 2023,
+            "accessPct": 56.5
+          },
+          {
+            "year": 2024,
+            "accessPct": 67.1
+          }
+        ]
+      },
+      {
+        "country": "South Africa",
+        "code": "ZAF",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 82.1
+          },
+          {
+            "year": 2016,
+            "accessPct": 77.9
+          },
+          {
+            "year": 2017,
+            "accessPct": 79.1
+          },
+          {
+            "year": 2018,
+            "accessPct": 79.7
+          },
+          {
+            "year": 2019,
+            "accessPct": 80.4
+          },
+          {
+            "year": 2020,
+            "accessPct": 95.5
+          },
+          {
+            "year": 2021,
+            "accessPct": 93.4
+          },
+          {
+            "year": 2022,
+            "accessPct": 93.4
+          },
+          {
+            "year": 2023,
+            "accessPct": 94.0
+          },
+          {
+            "year": 2024,
+            "accessPct": 86.3
+          }
+        ]
+      },
+      {
+        "country": "Ethiopia",
+        "code": "ETH",
+        "series": [
+          {
+            "year": 2015,
+            "accessPct": 15.5
+          },
+          {
+            "year": 2016,
+            "accessPct": 32.4
+          },
+          {
+            "year": 2017,
+            "accessPct": 31.0
+          },
+          {
+            "year": 2018,
+            "accessPct": 32.5
+          },
+          {
+            "year": 2019,
+            "accessPct": 36.0
+          },
+          {
+            "year": 2020,
+            "accessPct": 39.4
+          },
+          {
+            "year": 2021,
+            "accessPct": 42.8
+          },
+          {
+            "year": 2022,
+            "accessPct": 43.0
+          },
+          {
+            "year": 2023,
+            "accessPct": 43.6
+          },
+          {
+            "year": 2024,
+            "accessPct": 44.8
+          }
+        ]
+      }
+    ]
+  },
+  "solar": [
+    {
+      "site": "Kaduna",
+      "coordinates": [
+        7.43,
+        10.51
+      ],
+      "source": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&latitude=10.51&longitude=7.43&format=JSON",
+      "sha256": "77d1f827473eb1d02cc1496f9dee33a6a000ffbe7649e918f0a2cad107e29d11",
+      "units": "kW-hr/m^2/day",
+      "months": [
+        5.6938,
+        5.8838,
+        6.1706,
+        6.2146,
+        5.9309,
+        5.4895,
+        4.9855,
+        4.5622,
+        5.2565,
+        5.7274,
+        5.9693,
+        5.6988
+      ],
+      "product": "NASA/POWER Source Native Resolution Climatology Climatologies",
+      "sourceCoverage": [
+        "SYN1DEG"
+      ]
+    },
+    {
+      "site": "Zaria",
+      "coordinates": [
+        7.72,
+        11.08
+      ],
+      "source": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&latitude=11.08&longitude=7.72&format=JSON",
+      "sha256": "090b4cdf1388bb13a9855cda8b015d7d1d968a99a8ab369bb6bcdcbe88069abf",
+      "units": "kW-hr/m^2/day",
+      "months": [
+        5.5942,
+        5.9054,
+        6.1927,
+        6.2827,
+        6.1092,
+        5.76,
+        5.4211,
+        5.0179,
+        5.6926,
+        5.9045,
+        5.8147,
+        5.5421
+      ],
+      "product": "NASA/POWER Source Native Resolution Climatology Climatologies",
+      "sourceCoverage": [
+        "SYN1DEG"
+      ]
+    },
+    {
+      "site": "Kafanchan",
+      "coordinates": [
+        8.29,
+        9.58
+      ],
+      "source": "https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&latitude=9.58&longitude=8.29&format=JSON",
+      "sha256": "27671002e3e53d53070a37764e14a556577787091d845c75425d942f38a4d309",
+      "units": "kW-hr/m^2/day",
+      "months": [
+        5.6933,
+        5.7418,
+        5.9626,
+        5.7576,
+        5.3755,
+        4.9591,
+        4.5115,
+        4.129,
+        4.7743,
+        5.3734,
+        5.9364,
+        5.7454
+      ],
+      "product": "NASA/POWER Source Native Resolution Climatology Climatologies",
+      "sourceCoverage": [
+        "SYN1DEG"
+      ]
+    }
+  ],
+  "providerRetrievedAt": "2026-12-04T01:19:58+00:00",
+  "benchmark": {
+    "id": "kaduna-water-persistence-v1",
+    "predictionPeriod": "2022-09-01/2022-09-30",
+    "referencePeriod": "2022-10-01/2022-10-25",
+    "areaKm2": {
+      "tp": 279.121,
+      "fp": 552.127,
+      "fn": 182.315
+    },
+    "metrics": {
+      "iou": 0.275386,
+      "precision": 0.335785,
+      "recall": 0.604896,
+      "f1": 0.431847
+    },
+    "sha256": {
+      "kaduna.geojson": "1fae4573abb0604574204cfb9910fcd48ad0fc77f0043c1cb2dbb3b08c99d230",
+      "september.geojson": "02f0e78f69cbcd2533c11b44041f0f49beecf122c1cb986e40bc195faa50b246",
+      "october.geojson": "1de1ca98500db47b0cd0ff719c9e631a6c1120414ac1d2df60849c2ec61fef72"
+    },
+    "method": "September mapped water persisted unchanged into October. Compare with October mapped water using WGS84 geodesic polygon areas.",
+    "limitations": "Single event comparison to a later product from the same source. Cloud and coverage differences can affect both maps. This is a persistence benchmark, not independent ground truth or operational validation."
+  }
+}
